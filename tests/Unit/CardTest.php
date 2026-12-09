@@ -5,8 +5,12 @@ namespace LVR\CreditCard\Tests\Unit;
 use Illuminate\Support\Facades\Validator;
 use LVR\CreditCard\CardNumber;
 use LVR\CreditCard\Cards\Card;
+use LVR\CreditCard\Cards\Visa;
 use LVR\CreditCard\Exceptions\CreditCardCharactersException;
+use LVR\CreditCard\Exceptions\CreditCardChecksumException;
 use LVR\CreditCard\Exceptions\CreditCardException;
+use LVR\CreditCard\Exceptions\CreditCardLengthException;
+use LVR\CreditCard\Exceptions\CreditCardPatternException;
 use LVR\CreditCard\Factory;
 use LVR\CreditCard\Tests\TestCase;
 
@@ -83,7 +87,28 @@ class CardTest extends TestCase
                 Factory::makeFromNumber($input);
                 $this->fail(sprintf('"%s" should be rejected', $input));
             } catch (CreditCardCharactersException $ex) {
-                $this->assertSame(sprintf('Card number "%s" contains invalid characters', $input), $ex->getMessage());
+                $this->assertSame('Card number contains invalid characters', $ex->getMessage());
+            }
+        }
+    }
+
+    public function test_it_never_leaks_the_card_number_in_exception_messages()
+    {
+        $cases = [
+            'checksum' => ['4111111111111112', CreditCardChecksumException::class],
+            'length' => ['41111111111', CreditCardLengthException::class],
+            'characters' => ['4111-1111-1111-1111', CreditCardCharactersException::class],
+            'pattern' => ['5555555555554444', CreditCardPatternException::class],
+        ];
+
+        foreach ($cases as $case => [$number, $exception]) {
+            try {
+                (new Visa)->setCardNumber($number);
+                $this->fail(sprintf('%s: exception expected', $case));
+            } catch (CreditCardException $ex) {
+                $this->assertInstanceOf($exception, $ex, $case);
+                $this->assertStringNotContainsString($number, $ex->getMessage(), $case);
+                $this->assertStringNotContainsString(substr($number, -4), $ex->getMessage(), $case);
             }
         }
     }
