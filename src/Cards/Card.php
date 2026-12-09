@@ -97,7 +97,7 @@ abstract class Card
 
         if (! $this->validPattern()) {
             throw new CreditCardPatternException(
-                sprintf('Wrong "%s" card pattern', $this->card_number)
+                'Card number does not match the card pattern'
             );
         }
 
@@ -121,19 +121,19 @@ abstract class Card
         // is_numeric() would accept "4.1..." or "4e1...", which break the checksum calculation.
         if (! ctype_digit($this->card_number)) {
             throw new CreditCardCharactersException(
-                sprintf('Card number "%s" contains invalid characters', $this->card_number)
+                'Card number contains invalid characters'
             );
         }
 
         if (! $this->validLength()) {
             throw new CreditCardLengthException(
-                sprintf('Incorrect "%s" card length', $this->card_number)
+                'Card number has an incorrect length'
             );
         }
 
         if (! $this->validChecksum()) {
             throw new CreditCardChecksumException(
-                sprintf('Invalid card number: "%s". Checksum is wrong', $this->card_number)
+                'Card number checksum is invalid'
             );
         }
 

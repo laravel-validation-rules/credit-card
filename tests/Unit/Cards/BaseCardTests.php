@@ -164,19 +164,19 @@ abstract class BaseCardTests extends TestCase
                             );
                         } catch (CreditCardPatternException $ex) {
                             $this->assertTrue(
-                                $ex->getMessage() === sprintf('Wrong "%s" card pattern', $number)
+                                $ex->getMessage() === 'Card number does not match the card pattern'
                             );
                         } catch (CreditCardLengthException $ex) {
                             $this->assertTrue(
-                                $ex->getMessage() === sprintf('Incorrect "%s" card length', $number)
+                                $ex->getMessage() === 'Card number has an incorrect length'
                             );
                         } catch (CreditCardChecksumException $ex) {
                             $this->assertTrue(
-                                $ex->getMessage() === sprintf('Invalid card number: "%s". Checksum is wrong', $number)
+                                $ex->getMessage() === 'Card number checksum is invalid'
                             );
                         } catch (CreditCardCharactersException $ex) {
                             $this->assertTrue(
-                                $ex->getMessage() === sprintf('Card number "%s" contains invalid characters', $number)
+                                $ex->getMessage() === 'Card number contains invalid characters'
                             );
                         } catch (CreditCardException $ex) {
                             $this->assertTrue(
